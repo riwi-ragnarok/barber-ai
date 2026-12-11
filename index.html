@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BARBER.AI — Tu estilo. Tu identidad. Redefinido.</title>
+  <meta name="description" content="Barbería futurista con un asistente de estilo de inteligencia artificial. La IA orienta, tu barbero decide.">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/generated/hero-barbershop.jpg" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Estado global del asistente (sin JavaScript): marcado = drawer abierto.
+       Es enfocable con Tab y se abre/cierra con la barra espaciadora. -->
+  <input class="assistant-toggle" type="checkbox" id="assistant" aria-label="Abrir o cerrar el asistente de estilo BARBER.AI" aria-controls="assistant-drawer">
+
+  <!-- Pausar movimiento (accesibilidad: detiene video, marquees y animaciones en bucle) -->
+  <input class="motion-toggle" type="checkbox" id="motion-pause" aria-label="Pausar el movimiento de la página">
+
+  <!-- Intro de marca al cargar (solo CSS, desaparece sola) -->
+  <div class="intro" aria-hidden="true">
+    <span class="intro__mark"><img class="intro__logo" src="assets/generated/logo-full.webp" alt="" width="1200" height="800"></span>
+    <span class="intro__bar"></span>
+  </div>
+
+  <!-- Video de fondo global: fijo detrás de toda la página y ligado al scroll -->
+  <div class="bg-film" aria-hidden="true">
+    <div class="bg-film__media">
+      <video class="bg-film__video" autoplay muted loop playsinline preload="metadata" poster="assets/generated/hero-barbershop.jpg">
+        <source src="assets/generated/hero-barbershop-loop.mp4" type="video/mp4" media="(min-width: 768px)">
+      </video>
+    </div>
+    <div class="bg-film__tint bg-film__tint--base"></div>
+    <div class="bg-film__tint bg-film__tint--ember"></div>
+    <div class="bg-film__grain"></div>
+  </div>
+
+  <!-- Iconos (sprite SVG) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.1 6.1 6.4 1.4-5.1 3.9 1.6 6.3L12 16.6l-5 3.6 1.6-6.3-5.1-3.9 6.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star4" viewBox="0 0 24 24"><path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z" fill="currentColor"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.3" r="3.3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 102.2-5.3M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L21 19.5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.5M12 17v.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c1.3-3.6 4-5.4 7.5-5.4s6.2 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-balance" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 6h9M18 6h1M5 12h3M12 12h7M5 18h11M20 18h-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.2 15.5L18 3.5M15.8 15.5L6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-thumb-up" viewBox="0 0 24 24"><path d="M7 10.5v9H4.5v-9zM7 10.5l4-6.5c1.3 0 2.2 1.1 1.9 2.4L12.4 9.5h5.4c1.3 0 2.2 1.2 1.9 2.4l-1.5 6.1c-.2.9-1 1.5-1.9 1.5H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-thumb-down" viewBox="0 0 24 24"><path d="M17 13.5v-9h2.5v9zM17 13.5l-4 6.5c-1.3 0-2.2-1.1-1.9-2.4l.5-3.1H6.2c-1.3 0-2.2-1.2-1.9-2.4l1.5-6.1c.2-.9 1-1.5 1.9-1.5H17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="11" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 17c1.2-1.8 2.9-2.7 5-2.7s3.8.9 5 2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="Principal">
+      <a class="logo" href="#inicio" aria-label="BARBER.AI, ir al inicio">
+        <img class="logo__mark" src="assets/generated/logo-mark.webp" alt="" width="192" height="192">
+        <span class="logo__text" translate="no">BARBER<span class="logo__dot">.</span>AI</span>
+      </a>
+
+      <input class="nav__toggle" type="checkbox" id="nav-toggle" aria-label="Abrir menú">
+      <label class="nav__burger" for="nav-toggle" aria-hidden="true">
+        <svg class="nav__icon-open"><use href="#i-menu"/></svg>
+        <svg class="nav__icon-close"><use href="#i-close"/></svg>
+      </label>
+
+      <div class="nav__panel">
+        <ul class="nav__links">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><label class="nav__assistant" for="assistant">Asistente</label></li>
+          <li><a href="#estilos">Estilos</a></li>
+          <li><a href="#experiencias">Experiencias</a></li>
+          <li><a href="#marca">Nuestro concepto</a></li>
+        </ul>
+        <label class="btn btn--primary btn--sm" for="assistant">
+          Conoce a tu barbero IA
+          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+        </label>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero__stage" aria-hidden="true">
+        <div class="hero__sweep"></div>
+        <div class="hero__shade"></div>
+        <p class="hero__word">AI</p>
+        <img class="hero__obj hero__obj--scissors" src="assets/generated/scissors-3d.webp" alt="" width="752" height="862">
+        <div class="hero__clipper-wrap">
+          <span class="hero__clipper-glow"></span>
+          <img class="hero__obj hero__obj--clipper" src="assets/generated/clipper-3d.webp" alt="" width="398" height="996" fetchpriority="high">
+        </div>
+        <img class="hero__obj hero__obj--razor" src="assets/generated/razor-3d.webp" alt="" width="686" height="622">
+        <div class="hero__grain"></div>
+      </div>
+
+      <div class="hero__content container">
+        <p class="hero__kicker reveal" style="--d:0">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Laboratorio de estilo IA · Medellín
+        </p>
+        <h1 class="hero__title" id="hero-title">
+          <span class="line"><span class="line__in" style="--d:1">Tu estilo.</span></span>
+          <span class="line"><span class="line__in" style="--d:2">Tu identidad.</span></span>
+          <span class="line line--accent"><span class="line__in" style="--d:3">Redefinido.</span></span>
+        </h1>
+        <p class="hero__lead reveal" style="--d:4">Tu próximo estilo comienza con una conversación inteligente.</p>
+        <div class="hero__actions reveal" style="--d:5">
+          <label class="btn btn--primary btn--lg" for="assistant">
+            Descubre tu estilo
+            <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+          </label>
+          <label class="btn btn--glass btn--lg" for="assistant">
+            <svg aria-hidden="true"><use href="#i-spark"/></svg>
+            Conoce a tu barbero IA
+          </label>
+        </div>
+      </div>
+
+      <div class="hero__meta container">
+        <span aria-hidden="true">Desde 2026</span>
+        <span class="hero__meta-line" aria-hidden="true"></span>
+        <span aria-hidden="true">Barbería · Inteligencia artificial · Criterio humano</span>
+        <label class="motion-btn" for="motion-pause"><span class="motion-btn__pause">Pausar movimiento</span><span class="motion-btn__play">Reanudar movimiento</span></label>
+      </div>
+
+      <label class="hero__card" for="assistant">
+        <img src="assets/generated/cut-taper-fade.webp" alt="" width="832" height="1088">
+        <span class="hero__card-text">
+          <span class="hero__card-title">Encuentra el estilo que va contigo</span>
+          <span class="hero__card-link">Consultar mi corte <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </span>
+      </label>
+
+      <a class="hero__scroll" href="#producto">
+        <span class="hero__scroll-track" aria-hidden="true"><span></span></span>
+        <span class="hero__scroll-text">Scroll para explorar</span>
+      </a>
+    </section>
+
+    <!-- ================= TICKER ================= -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <ul class="ticker__list">
+          <li>Asesor de estilo IA</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>Degradado bajo</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>Corte texturizado</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>Diseño de barba</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>Mullet moderno</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>El barbero decide</li><li><svg><use href="#i-star4"/></svg></li>
+        </ul>
+        <ul class="ticker__list">
+          <li>Asesor de estilo IA</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>Degradado bajo</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>Corte texturizado</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>Diseño de barba</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>Mullet moderno</li><li><svg><use href="#i-star4"/></svg></li>
+          <li>El barbero decide</li><li><svg><use href="#i-star4"/></svg></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ================= PRODUCTO (presenta el asistente) ================= -->
+    <section class="product section" id="producto" aria-labelledby="product-title">
+      <div class="container product__inner">
+        <div class="product__copy">
+          <h2 class="display display--md" id="product-title"><span class="reveal-line"><span>Tu asesor de estilo</span></span> <span class="reveal-line"><span>con IA.</span></span></h2>
+          <p class="section-lead">Un asistente que vive a un clic: ábrelo desde cualquier parte de la página y explora cortes, barbas y cambios de estilo antes de sentarte en la silla.</p>
+          <ul class="product__benefits">
+            <li><svg aria-hidden="true"><use href="#i-scan"/></svg><span><strong>Descubre</strong> estilos según tu cabello y tu rutina.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-sliders"/></svg><span><strong>Compara</strong> opciones con fotos y nivel de mantenimiento.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-scissors"/></svg><span><strong>Llega con una idea clara</strong>: tu barbero decide contigo.</span></li>
+          </ul>
+          <label class="btn btn--primary btn--lg" for="assistant">
+            Hablar con BARBER.AI
+            <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+          </label>
+        </div>
+
+        <div class="product__visual" aria-hidden="true">
+          <img class="product__shot product__shot--a" src="assets/generated/cut-textured-crop.webp" alt="" width="832" height="1088" loading="lazy">
+          <img class="product__shot product__shot--b" src="assets/generated/cut-taper-fade.webp" alt="" width="832" height="1088" loading="lazy">
+          <img class="product__shot product__shot--c" src="assets/generated/cut-crew-cut.webp" alt="" width="832" height="1088" loading="lazy">
+          <div class="product__bubble product__bubble--user">Quiero un corte moderno, pero fácil de mantener.</div>
+          <div class="product__bubble product__bubble--ai"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192" loading="lazy">Estas tres opciones pueden ser un buen punto de partida.</div>
+          <img class="product__clipper" src="assets/generated/clipper-3d.webp" alt="" width="398" height="996" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STYLE GALLERY ================= -->
+    <section class="gallery section" id="estilos" aria-labelledby="gallery-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 class="display" id="gallery-title"><span class="reveal-line"><span>Encuentra tu</span></span> <span class="reveal-line"><span>próximo estilo.</span></span></h2>
+          <p class="section-lead">Ocho cortes, ocho personalidades. Explóralos y llévalos a tu conversación con el asistente.</p>
+        </header>
+
+        <ul class="lookgrid">
+          <li class="lg lg--a">
+            <figure class="lookcard">
+              <img src="assets/generated/cut-taper-fade.webp" alt="Hombre con Degradado suave: laterales con degradado bajo y volumen peinado hacia atrás" width="832" height="1088" loading="lazy">
+              <figcaption>
+                <span class="lookcard__tag">Elegante sin esfuerzo</span>
+                <h3 class="lookcard__name">Degradado suave</h3>
+                <p class="lookcard__desc">Degradado bajo en sienes y nuca, volumen arriba.</p>
+                <p class="level" data-level="3"><span class="level__label">Mantenimiento</span><span class="level__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="level__value">Medio</span></p>
+              </figcaption>
+            </figure>
+          </li>
+          <li class="lg lg--b">
+            <figure class="lookcard">
+              <img src="assets/generated/cut-low-fade.webp" alt="Hombre con Degradado bajo y textura corta peinada hacia adelante" width="832" height="1088" loading="lazy">
+              <figcaption>
+                <span class="lookcard__tag">Limpio y versátil</span>
+                <h3 class="lookcard__name">Degradado bajo</h3>
+                <p class="lookcard__desc">Degradado justo sobre la oreja. Funciona en todo.</p>
+                <p class="level" data-level="3"><span class="level__label">Mantenimiento</span><span class="level__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="level__value">Medio</span></p>
+              </figcaption>
+            </figure>
+          </li>
+          <li class="lg lg--c">
+            <figure class="lookcard">
+              <img src="assets/generated/cut-modern-mullet.webp" alt="Hombre con Mullet moderno: laterales cortos y nuca larga ondulada" width="832" height="1088" loading="lazy">
+              <figcaption>
+                <span class="lookcard__tag">Audaz y creativo</span>
+                <h3 class="lookcard__name">Mullet moderno</h3>
+                <p class="lookcard__desc">Lados cortos, nuca larga con movimiento.</p>
+                <p class="level" data-level="3"><span class="level__label">Mantenimiento</span><span class="level__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="level__value">Medio</span></p>
+              </figcaption>
+            </figure>
+          </li>
+          <li class="lg lg--d">
+            <figure class="lookcard">
+              <img src="assets/generated/cut-textured-crop.webp" alt="Hombre con Corte texturizado y flequillo recto corto" width="832" height="1088" loading="lazy">
+              <figcaption>
+                <span class="lookcard__tag">Moderno y relajado</span>
+                <h3 class="lookcard__name">Corte texturizado</h3>
+                <p class="lookcard__desc">Textura mate y flequillo corto. Se seca al aire.</p>
+                <p class="level" data-level="2"><span class="level__label">Mantenimiento</span><span class="level__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="level__value">Bajo</span></p>
+              </figcaption>
+            </figure>
+          </li>
+          <li class="lg lg--e">
+            <figure class="lookcard">
+              <img src="assets/generated/cut-slick-back.webp" alt="Hombre con Peinado hacia atrás brillante peinado hacia atrás" width="832" height="1088" loading="lazy">
+              <figcaption>
+                <span class="lookcard__tag">Clásico y sofisticado</span>
+                <h3 class="lookcard__name">Peinado hacia atrás</h3>
+                <p class="lookcard__desc">Hacia atrás con brillo. Producto a diario.</p>
+                <p class="level" data-level="5"><span class="level__label">Mantenimiento</span><span class="level__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="level__value">Alto</span></p>
+              </figcaption>
+            </figure>
+          </li>
+          <li class="lg lg--f">
+            <figure class="lookcard">
+              <img src="assets/generated/cut-mid-fade.webp" alt="Hombre con Degradado medio y perfilado marcado" width="832" height="1088" loading="lazy">
+              <figcaption>
+                <span class="lookcard__tag">Urbano y preciso</span>
+                <h3 class="lookcard__name">Degradado medio</h3>
+                <p class="lookcard__desc">Degradado a media altura, perfilado marcado.</p>
+                <p class="level" data-level="4"><span class="level__label">Mantenimiento</span><span class="level__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="level__value">Medio-alto</span></p>
+              </figcaption>
+            </figure>
+          </li>
+          <li class="lg lg--g">
+            <figure class="lookcard">
+              <img src="assets/generated/cut-buzz-cut.webp" alt="Hombre con Rapado uniforme uniforme y barba de pocos días" width="832" height="1088" loading="lazy">
+              <figcaption>
+                <span class="lookcard__tag">Directo y seguro</span>
+                <h3 class="lookcard__name">Rapado uniforme</h3>
+                <p class="lookcard__desc">Corto y uniforme. Cero peinado.</p>
+                <p class="level" data-level="1"><span class="level__label">Mantenimiento</span><span class="level__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="level__value">Muy bajo</span></p>
+              </figcaption>
+            </figure>
+          </li>
+          <li class="lg lg--h">
+            <figure class="lookcard">
+              <img src="assets/generated/cut-curly-fade.webp" alt="Hombre con Degradado con rizos: rizos definidos arriba y degradado alto" width="832" height="1088" loading="lazy">
+              <figcaption>
+                <span class="lookcard__tag">Auténtico, con textura</span>
+                <h3 class="lookcard__name">Degradado con rizos</h3>
+                <p class="lookcard__desc">Rizos definidos con degradado alto.</p>
+                <p class="level" data-level="3"><span class="level__label">Mantenimiento</span><span class="level__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="level__value">Medio</span></p>
+              </figcaption>
+            </figure>
+          </li>
+        </ul>
+
+        <label class="gallery__cta btn btn--glass btn--lg" for="assistant">
+          <svg aria-hidden="true"><use href="#i-spark"/></svg>
+          ¿No sabes cuál? Consultar mi corte
+        </label>
+      </div>
+    </section>
+
+    <!-- ================= BARBER EXPERIENCE ================= -->
+    <section class="experience section" id="experiencias" aria-labelledby="experience-title">
+      <div class="container">
+        <header class="section-head section-head--split">
+          <h2 class="display display--lg" id="experience-title"><span class="reveal-line"><span>Más que un corte.</span></span> <span class="reveal-line display__accent"><span>Es una experiencia.</span></span></h2>
+          <p class="section-lead">Cuatro servicios diseñados como experiencias. Precios de referencia en pesos colombianos; la reserva se hace en la barbería.</p>
+        </header>
+
+        <article class="xp-feature">
+          <div class="xp-feature__media">
+            <img src="assets/generated/service-complete-experience.webp" alt="Cliente relajado con toalla caliente en una silla de barbería de cuero" width="1344" height="896" loading="lazy">
+          </div>
+          <div class="xp-feature__body">
+            <p class="xp-feature__tag">Experiencia insignia</p>
+            <h3 class="xp-feature__title">Experiencia completa</h3>
+            <p class="xp-feature__desc">El ritual completo, de la conversación con la IA a la toalla caliente.</p>
+            <ul class="xp-feature__list">
+              <li>Asesoría previa con el asistente</li>
+              <li>Corte personalizado y peinado final</li>
+              <li>Diseño de barba a navaja</li>
+              <li>Toalla caliente y bebida de cortesía</li>
+            </ul>
+            <p class="xp-price"><span class="xp-price__value">$80.000</span><span class="xp-price__time">90 min</span></p>
+            <div class="xp-actions">
+              <label class="btn btn--primary" for="assistant">Explorar con BARBER.AI <svg aria-hidden="true"><use href="#i-arrow"/></svg></label>
+              <a class="btn btn--glass" href="#footer">Ver ubicación</a>
+            </div>
+          </div>
+        </article>
+
+        <div class="xp-rows">
+          <article class="xp-row">
+            <div class="xp-row__media">
+              <img src="assets/generated/service-classic-cut.webp" alt="Barbero con tatuajes cortando el cabello de un cliente con tijera y peine" width="1344" height="896" loading="lazy">
+            </div>
+            <div class="xp-row__body">
+              <h3 class="xp-row__title">Corte clásico</h3>
+              <p>Tijera y peine, líneas limpias y acabado natural.</p>
+              <p class="xp-price xp-price--sm"><span class="xp-price__value">$35.000</span><span class="xp-price__time">40 min</span></p>
+              <label class="link-arrow" for="assistant">Explorar con BARBER.AI <svg aria-hidden="true"><use href="#i-arrow"/></svg></label>
+            </div>
+          </article>
+
+          <article class="xp-row xp-row--flip">
+            <div class="xp-row__media xp-row__media--tall">
+              <img src="assets/generated/service-precision-fade.webp" alt="Primer plano de una máquina cromada trabajando un degradado" width="896" height="1152" loading="lazy">
+            </div>
+            <div class="xp-row__body">
+              <h3 class="xp-row__title">Degradado de precisión</h3>
+              <p>Degradado a máquina con transición exacta y perfilado.</p>
+              <p class="xp-price xp-price--sm"><span class="xp-price__value">$45.000</span><span class="xp-price__time">50 min</span></p>
+              <label class="link-arrow" for="assistant">Consultar mi corte <svg aria-hidden="true"><use href="#i-arrow"/></svg></label>
+            </div>
+          </article>
+
+          <article class="xp-row">
+            <div class="xp-row__media">
+              <img src="assets/generated/service-beard-design.webp" alt="Barbero perfilando una barba completa con navaja" width="1344" height="896" loading="lazy">
+            </div>
+            <div class="xp-row__body">
+              <h3 class="xp-row__title">Diseño de barba</h3>
+              <p>Forma, contorno a navaja y aceite de acabado.</p>
+              <p class="xp-price xp-price--sm"><span class="xp-price__value">$30.000</span><span class="xp-price__time">30 min</span></p>
+              <label class="link-arrow" for="assistant">Explorar mi estilo <svg aria-hidden="true"><use href="#i-arrow"/></svg></label>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MARCA ================= -->
+    <section class="brand" id="marca" aria-labelledby="brand-title">
+      <div class="brand__band" aria-hidden="true">
+        <img src="assets/generated/interior-night.webp" alt="" width="1600" height="896" loading="lazy">
+      </div>
+
+      <div class="container brand__inner">
+        <h2 class="brand__title" id="brand-title">
+          <span class="reveal-line"><span>Más que un corte.</span></span>
+          <span class="reveal-line brand__title-accent"><span>Es tu identidad.</span></span>
+        </h2>
+
+        <div class="brand__grid">
+          <figure class="brand__portrait">
+            <img src="assets/generated/brand-identity.webp" alt="Retrato de un hombre mirándose al espejo de la barbería" width="896" height="1152" loading="lazy">
+          </figure>
+
+          <div class="brand__copy">
+            <p class="brand__statement">Un corte cambia cómo te ven. Un buen corte cambia cómo te ves tú.</p>
+            <ul class="brand__phrases">
+              <li><span>Escuchamos</span> antes de cortar.</li>
+              <li><span>La tecnología</span> abre la conversación.</li>
+              <li><span>El oficio</span> la termina.</li>
+            </ul>
+          </div>
+
+          <img class="brand__float" src="assets/generated/scissors-3d.webp" alt="" width="752" height="862" loading="lazy">
+        </div>
+      </div>
+
+      <div class="brand__marquee" aria-hidden="true">
+        <p><span>Precisión</span> <span class="outline">Identidad</span> <span>Oficio</span> <span class="outline">Estilo</span> <span>Precisión</span> <span class="outline">Identidad</span> <span>Oficio</span> <span class="outline">Estilo</span></p>
+      </div>
+    </section>
+
+    <!-- ================= RESPONSIBLE AI ================= -->
+    <section class="responsible section" id="ia-responsable" aria-labelledby="responsible-title">
+      <div class="container responsible__inner">
+        <div class="responsible__aside">
+          <h2 class="display display--md" id="responsible-title"><span class="reveal-line"><span>IA responsable.</span></span> <span class="reveal-line"><span>Mejores decisiones.</span></span></h2>
+          <blockquote class="responsible__message">
+            <svg aria-hidden="true"><use href="#i-alert"/></svg>
+            <p>BARBER.AI utiliza inteligencia artificial para ofrecer recomendaciones orientativas. La IA puede equivocarse, interpretar incorrectamente una imagen o sugerir un estilo que no sea adecuado. Consulta siempre con un barbero profesional.</p>
+          </blockquote>
+        </div>
+
+        <ol class="principles">
+          <li class="principle">
+            <span class="principle__num" aria-hidden="true">01</span>
+            <div><h3>Transparencia</h3><p>Cada respuesta dice si la generó una máquina y por qué: qué regla aplicó y de qué parte del catálogo sale cada sugerencia.</p></div>
+            <svg class="principle__icon" aria-hidden="true"><use href="#i-eye"/></svg>
+          </li>
+          <li class="principle">
+            <span class="principle__num" aria-hidden="true">02</span>
+            <div><h3>Limitaciones de la IA</h3><p>Puede equivocarse. En temas de salud no diagnostica ni decide: te orienta y te deriva a un profesional.</p></div>
+            <svg class="principle__icon" aria-hidden="true"><use href="#i-alert"/></svg>
+          </li>
+          <li class="principle">
+            <span class="principle__num" aria-hidden="true">03</span>
+            <div><h3>Supervisión humana</h3><p>Toda decisión final se valida con un barbero profesional, en persona, antes de cortar.</p></div>
+            <svg class="principle__icon" aria-hidden="true"><use href="#i-scissors"/></svg>
+          </li>
+          <li class="principle">
+            <span class="principle__num" aria-hidden="true">04</span>
+            <div><h3>Privacidad</h3><p>Antes de que tu mensaje salga del navegador ocultamos nombre, teléfono, correo, documento y datos sensibles. Nada se procesa sin tu autorización (Ley 1581 de 2012).</p></div>
+            <svg class="principle__icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          </li>
+          <li class="principle">
+            <span class="principle__num" aria-hidden="true">05</span>
+            <div><h3>No discriminación</h3><p>Las sugerencias dependen de tu cabello y tus preferencias, nunca de quién eres. Lo probamos con pedidos que solo cambian un dato personal.</p></div>
+            <svg class="principle__icon" aria-hidden="true"><use href="#i-balance"/></svg>
+          </li>
+          <li class="principle">
+            <span class="principle__num" aria-hidden="true">06</span>
+            <div><h3>Control del usuario</h3><p>Puedes rechazar cualquier recomendación, pedir alternativas o empezar de cero.</p></div>
+            <svg class="principle__icon" aria-hidden="true"><use href="#i-sliders"/></svg>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer" id="footer">
+    <img class="footer__razor" src="assets/generated/razor-3d.webp" alt="" width="686" height="622" loading="lazy">
+    <div class="container">
+      <div class="footer__cta">
+        <h2 class="footer__title">Tu próximo estilo empieza aquí.</h2>
+        <label class="btn btn--primary btn--lg" for="assistant">
+          Explorar mi estilo
+          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+        </label>
+      </div>
+
+      <div class="footer__grid">
+        <div>
+          <h3 class="footer__label">Visítanos</h3>
+          <p>Calle 10 #40-25, El Poblado<br>Medellín, Colombia</p>
+        </div>
+        <div>
+          <h3 class="footer__label">Horario</h3>
+          <p>Lun – Sáb · 9:00 a 20:00<br>Domingo · con cita</p>
+        </div>
+        <div>
+          <h3 class="footer__label">Explora</h3>
+          <ul class="footer__links">
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#estilos">Estilos</a></li>
+            <li><a href="#experiencias">Experiencias</a></li>
+            <li><a href="#ia-responsable">IA responsable</a></li>
+            <li><a href="terminos.html">Términos y condiciones</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <img class="footer__logo" src="assets/generated/logo-full.webp" alt="BARBER.AI" width="1200" height="800" loading="lazy">
+
+      <div class="footer__legal">
+        <p>BARBER.AI puede cometer errores. Sus recomendaciones son orientativas y no sustituyen la evaluación de un barbero profesional.</p>
+        <p>Imágenes y video generados con inteligencia artificial para esta demostración. Dirección, horarios y precios son ilustrativos; no hay reservas ni pagos en línea.</p>
+        <p>© 2026 BARBER.AI · El futuro de la barbería</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= LAUNCHER (fijo) ================= -->
+  <label class="launcher" for="assistant">
+    <span class="launcher__bubble" aria-hidden="true">¿Buscamos tu próximo estilo?</span>
+    <span class="launcher__mark" aria-hidden="true">
+      <img src="assets/generated/logo-mark.webp" alt="" width="192" height="192">
+      <span class="launcher__status"></span>
+    </span>
+    <span class="launcher__text">
+      <span class="launcher__name" translate="no">BARBER.AI</span>
+      <span class="launcher__sub">Tu asesor de estilo IA</span>
+    </span>
+  </label>
+
+  <!-- ================= OVERLAY ================= -->
+  <label class="drawer-overlay" for="assistant" aria-hidden="true"></label>
+
+  <!-- ================= DRAWER DEL ASISTENTE ================= -->
+  <aside class="drawer" id="assistant-drawer" role="dialog" aria-labelledby="drawer-title" aria-describedby="drawer-notice">
+    <!-- Estado de la demo (sin JS): un radio por flujo y uno por caso borde.
+         Van primero para que el combinador ~ alcance a todo el drawer. -->
+    <input class="flow-radio" type="radio" name="flow" id="flow-0" checked aria-label="Conversación inicial">
+    <input class="flow-radio" type="radio" name="flow" id="flow-1" aria-label="Recomiéndame un corte">
+    <input class="flow-radio" type="radio" name="flow" id="flow-2" aria-label="Quiero un degradado">
+    <input class="flow-radio" type="radio" name="flow" id="flow-3" aria-label="Diseñar mi barba">
+    <input class="flow-radio" type="radio" name="flow" id="flow-4" aria-label="Busco algo fácil de mantener">
+    <input class="flow-radio" type="radio" name="flow" id="flow-5" aria-label="Quiero un cambio completo">
+    <input class="flow-radio" type="radio" name="flow" id="flow-6" aria-label="Qué corte va con mi rostro">
+    <input class="flow-radio" type="radio" name="flow" id="flow-7" aria-label="Productos para mi estilo">
+    <input class="flow-radio" type="radio" name="flow" id="flow-8" aria-label="Situación: mensaje muy corto">
+    <input class="flow-radio" type="radio" name="flow" id="flow-9" aria-label="Situación: pregunta fuera de tema">
+    <input class="flow-radio" type="radio" name="flow" id="flow-10" aria-label="Situación: consulta de salud">
+    <input class="flow-radio" type="radio" name="flow" id="flow-11" aria-label="Situación: pide reservar">
+    <input class="flow-radio" type="radio" name="flow" id="flow-12" aria-label="Situación: envía una foto">
+    <input class="flow-radio" type="radio" name="flow" id="flow-13" aria-label="Situación: mensaje muy largo">
+    <input class="flow-radio" type="radio" name="flow" id="flow-14" aria-label="Situación: pregunta con estereotipo">
+
+    <input class="sim-radio" type="radio" name="sim" id="sim-normal" checked aria-label="Caso normal">
+    <input class="sim-radio" type="radio" name="sim" id="sim-offline" aria-label="Simular sin conexión">
+    <input class="sim-radio" type="radio" name="sim" id="sim-slow" aria-label="Simular conexión lenta">
+    <input class="sim-radio" type="radio" name="sim" id="sim-noimg" aria-label="Simular imágenes caídas">
+    <input class="sim-radio" type="radio" name="sim" id="sim-error" aria-label="Simular error de respuesta">
+
+    <header class="drawer__head">
+      <div class="drawer__brand">
+        <span class="drawer__logo" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+        <div class="drawer__titles">
+          <h2 class="drawer__title" id="drawer-title">Tu asesor de estilo personal</h2>
+          <p class="drawer__status"><span class="pulse-dot" aria-hidden="true"></span><span class="status-on">Demo interactiva<span class="drawer__status-extra"> · respuestas precargadas</span></span><span class="status-off">Sin conexión · modo guardado</span></p>
+        </div>
+      </div>
+      <label class="drawer__close" for="assistant" title="Cerrar asistente">
+        <svg aria-hidden="true"><use href="#i-close"/></svg>
+        <span class="sr-only">Cerrar asistente</span>
+      </label>
+    </header>
+
+
+    <details class="sim">
+      <summary class="sim__summary" title="Probar casos borde"><svg aria-hidden="true"><use href="#i-sliders"/></svg><span class="sim__summary-text">Pruebas</span><span class="sr-only"> · Probar casos borde</span></summary>
+      <div class="sim__panel" role="group" aria-label="Probar casos borde">
+        <p class="sim__title">Probar casos borde</p>
+        <p class="sim__group">Conexión</p>
+        <div class="sim__options">
+          <label class="sim__opt" for="sim-normal">Normal</label>
+          <label class="sim__opt" for="sim-offline">Sin conexión</label>
+          <label class="sim__opt" for="sim-slow">Conexión lenta</label>
+          <label class="sim__opt" for="sim-noimg">Imágenes caídas</label>
+          <label class="sim__opt" for="sim-error">Error de respuesta</label>
+        </div>
+        <p class="sim__group">Situaciones reales</p>
+        <div class="sim__options">
+          <label class="sim__opt" for="flow-8">Solo dice “hola”</label>
+          <label class="sim__opt" for="flow-9">Fuera de tema</label>
+          <label class="sim__opt" for="flow-10">Caída del cabello</label>
+          <label class="sim__opt" for="flow-11">Pide reservar</label>
+          <label class="sim__opt" for="flow-12">Envía una foto</label>
+          <label class="sim__opt" for="flow-13">Mensaje muy largo</label>
+          <label class="sim__opt" for="flow-14">Estereotipo</label>
+        </div>
+      </div>
+    </details>
+
+    <p class="sim-banner sim-banner--offline" role="status"><svg aria-hidden="true"><use href="#i-alert"/></svg>Sin conexión. Mostrando las respuestas guardadas en este dispositivo. <label for="sim-normal">Reintentar</label></p>
+    <p class="sim-banner sim-banner--slow" role="status"><svg aria-hidden="true"><use href="#i-clock"/></svg>Conexión lenta. Las fotos están tardando en cargar; el texto ya está disponible.</p>
+    <p class="sim-banner sim-banner--noimg" role="status"><svg aria-hidden="true"><use href="#i-alert"/></svg>Algunas imágenes no cargaron. Las recomendaciones siguen disponibles en texto. <label for="sim-normal">Recargar</label></p>
+
+    <div class="drawer__scroll" role="log" aria-label="Conversación de demostración con BARBER.AI">
+      <div class="drawer__log">
+
+        <p class="divider"><span>Hoy · Sesión de demostración</span></p>
+
+        <!-- Conversación inicial precargada -->
+        <div class="msg msg--user">
+          <div class="msg__bubble"><p>Quiero un corte moderno, pero que no requiera mucho mantenimiento.</p></div>
+          <span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span>
+        </div>
+
+        <div class="msg msg--ai msg--wide">
+          <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+          <div class="msg__bubble">
+            <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+            <p>¡Vamos a encontrar algo que combine contigo! Estas tres opciones pueden ser un buen punto de partida.</p>
+            <ul class="recs">
+              <li class="rec">
+                <img src="assets/generated/cut-textured-crop.webp" alt="Corte Corte texturizado con textura natural" width="832" height="1088">
+                <input class="save" type="checkbox" id="save-textured-crop"><label class="save__btn" for="save-textured-crop" title="Guardar"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">Guardar Corte texturizado</span></label><div class="rec__info"><p class="rec__name">Corte texturizado</p><p class="rec__desc">Textura natural.</p><p class="rec__level">Mantenimiento bajo · retoque orientativo cada 4 semanas</p></div>
+              </li>
+              <li class="rec">
+                <img src="assets/generated/cut-taper-fade.webp" alt="Corte Degradado suave con laterales definidos" width="832" height="1088">
+                <input class="save" type="checkbox" id="save-taper-fade"><label class="save__btn" for="save-taper-fade" title="Guardar"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">Guardar Degradado suave</span></label><div class="rec__info"><p class="rec__name">Degradado suave</p><p class="rec__desc">Laterales definidos, apariencia moderna.</p><p class="rec__level">Mantenimiento medio</p></div>
+              </li>
+              <li class="rec">
+                <img src="assets/generated/cut-crew-cut.webp" alt="Corte Corte militar limpio y práctico" width="832" height="1088">
+                <input class="save" type="checkbox" id="save-crew-cut"><label class="save__btn" for="save-crew-cut" title="Guardar"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">Guardar Corte militar</span></label><div class="rec__info"><p class="rec__name">Corte militar</p><p class="rec__desc">Limpio, práctico y fácil de peinar.</p><p class="rec__level">Mantenimiento bajo</p></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="msg msg--ai">
+          <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+          <div class="msg__bubble"><p>¿Cuál de estos estilos se acerca más a lo que buscas?</p></div>
+        </div>
+
+        <!-- Flujo 1 -->
+        <div class="flow flow--1">
+          <p class="divider divider--demo"><span>Nueva consulta · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>Recomiéndame un corte.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Para empezar, tres cortes versátiles que funcionan con casi cualquier rutina:</p>
+              <ul class="recs">
+                <li class="rec"><img src="assets/generated/cut-low-fade.webp" alt="Corte Degradado bajo" width="832" height="1088"><div class="rec__info"><p class="rec__name">Degradado bajo</p><p class="rec__desc">Degradado bajo, textura arriba.</p><p class="rec__level">Mantenimiento medio · retoque 3 sem</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-textured-crop.webp" alt="Corte Corte texturizado" width="832" height="1088"><div class="rec__info"><p class="rec__name">Corte texturizado</p><p class="rec__desc">Mate, flequillo corto.</p><p class="rec__level">Mantenimiento bajo</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-taper-fade.webp" alt="Corte Degradado suave" width="832" height="1088"><div class="rec__info"><p class="rec__name">Degradado suave</p><p class="rec__desc">Elegante, volumen arriba.</p><p class="rec__level">Mantenimiento medio</p></div></li>
+              </ul>
+              <p class="msg__follow">¿Prefieres laterales muy cortos o con algo de largo?</p>
+            </div>
+          </div>
+          <div class="msg msg--user msg--t2"><div class="msg__bubble"><p>Laterales cortos, pero sin quedar rapado.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide msg--t2ai">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Entonces el <strong>Degradado bajo</strong> es tu mejor punto de partida: laterales limpios que se difuminan justo sobre la oreja y textura arriba.</p>
+              <div class="ficha"><p class="ficha__title"><svg aria-hidden="true"><use href="#i-scissors"/></svg>Ficha para tu barbero</p><dl><div><dt>Corte</dt><dd>Degradado bajo</dd></div><div><dt>Arriba</dt><dd>4–5 cm con textura</dd></div><div><dt>Laterales</dt><dd>Degradado desde 0,5</dd></div><div><dt>Producto</dt><dd>Pasta mate</dd></div></dl></div>
+              <p class="msg__follow">¿Quieres ver opciones de barba que combinen?</p>
+              <div class="chips"><label class="chip" for="flow-3">Ver barbas</label><label class="chip" for="flow-2">Comparar degradados</label></div>
+              <div class="fb">
+                <input class="fb__input fb__input--up" type="radio" name="fb1" id="fb1-up"><label class="fb__btn" for="fb1-up" title="Útil"><svg aria-hidden="true"><use href="#i-thumb-up"/></svg><span class="sr-only">Respuesta útil</span></label>
+                <input class="fb__input fb__input--down" type="radio" name="fb1" id="fb1-down"><label class="fb__btn" for="fb1-down" title="No me sirvió"><svg aria-hidden="true"><use href="#i-thumb-down"/></svg><span class="sr-only">No me sirvió</span></label>
+                <span class="fb__msg fb__msg--up">Gracias, lo tendremos en cuenta.</span>
+                <span class="fb__msg fb__msg--down">Entendido. Prueba otra opción o pide alternativas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flujo 2 -->
+        <div class="flow flow--2">
+          <p class="divider divider--demo"><span>Nueva consulta · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>Quiero un degradado.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>El degradado cambia según dónde empieza el degradado. Tres alturas para comparar:</p>
+              <ul class="recs">
+                <li class="rec"><img src="assets/generated/cut-low-fade.webp" alt="Corte Degradado bajo" width="832" height="1088"><div class="rec__info"><p class="rec__name">Degradado bajo</p><p class="rec__desc">Empieza sobre la oreja. Discreto.</p><p class="rec__level">Retoque cada 3 sem</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-mid-fade.webp" alt="Corte Degradado medio" width="832" height="1088"><div class="rec__info"><p class="rec__name">Degradado medio</p><p class="rec__desc">Media altura, perfilado marcado.</p><p class="rec__level">Retoque cada 2–3 sem</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-curly-fade.webp" alt="Corte Degradado con rizos" width="832" height="1088"><div class="rec__info"><p class="rec__name">Degradado con rizos</p><p class="rec__desc">Degradado alto con rizos.</p><p class="rec__level">Mantenimiento medio</p></div></li>
+              </ul>
+              <p class="msg__follow">¿Desde qué altura quieres que empiece el degradado?</p>
+            </div>
+          </div>
+          <div class="msg msg--user msg--t2"><div class="msg__bubble"><p>Desde la mitad, que se note.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide msg--t2ai">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Un <strong>Degradado medio</strong> con perfilado marcado te da ese contraste. Pide que el degradado empiece en la sien y suba hasta la mitad.</p>
+              <div class="ficha"><p class="ficha__title"><svg aria-hidden="true"><use href="#i-scissors"/></svg>Ficha para tu barbero</p><dl><div><dt>Corte</dt><dd>Degradado medio</dd></div><div><dt>Inicio</dt><dd>Media altura</dd></div><div><dt>Perfilado</dt><dd>Frente y sienes</dd></div><div><dt>Retoque</dt><dd>Cada 2–3 semanas</dd></div></dl></div>
+              <p class="msg__follow">¿Le sumamos un diseño de barba?</p>
+              <div class="chips"><label class="chip" for="flow-3">Diseñar mi barba</label><label class="chip" for="flow-1">Otras opciones</label></div>
+              <div class="fb">
+                <input class="fb__input fb__input--up" type="radio" name="fb2" id="fb2-up"><label class="fb__btn" for="fb2-up" title="Útil"><svg aria-hidden="true"><use href="#i-thumb-up"/></svg><span class="sr-only">Respuesta útil</span></label>
+                <input class="fb__input fb__input--down" type="radio" name="fb2" id="fb2-down"><label class="fb__btn" for="fb2-down" title="No me sirvió"><svg aria-hidden="true"><use href="#i-thumb-down"/></svg><span class="sr-only">No me sirvió</span></label>
+                <span class="fb__msg fb__msg--up">Gracias, lo tendremos en cuenta.</span>
+                <span class="fb__msg fb__msg--down">Entendido. Prueba otra opción o pide alternativas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flujo 3 -->
+        <div class="flow flow--3">
+          <p class="divider divider--demo"><span>Nueva consulta · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>Quiero diseñar mi barba.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>La barba también es estilo. Tres direcciones según densidad y largo:</p>
+              <ul class="recs">
+                <li class="rec"><img src="assets/generated/service-beard-design.webp" alt="Barba completa perfilada con navaja" width="1344" height="896"><div class="rec__info"><p class="rec__name">Barba cuadrada</p><p class="rec__desc">Poblada, contorno a navaja.</p><p class="rec__level">Mantenimiento medio</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-taper-fade.webp" alt="Barba corta perfilada" width="832" height="1088"><div class="rec__info"><p class="rec__name">Corta perfilada</p><p class="rec__desc">Uniforme si crece dispareja.</p><p class="rec__level">Mantenimiento bajo</p></div></li>
+                <li class="rec"><img src="assets/generated/brand-identity.webp" alt="Barba completa y cuidada" width="896" height="1152"><div class="rec__info"><p class="rec__name">Barba completa</p><p class="rec__desc">Larga, con forma y aceite.</p><p class="rec__level">Mantenimiento alto</p></div></li>
+              </ul>
+              <p class="msg__follow">¿Tu barba crece pareja o con zonas despobladas?</p>
+            </div>
+          </div>
+          <div class="msg msg--user msg--t2"><div class="msg__bubble"><p>Crece pareja, pero la quiero corta.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide msg--t2ai">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Ideal para una <strong>barba corta perfilada</strong>: 3–5 mm uniforme, cuello limpio y mejilla definida a navaja.</p>
+              <div class="ficha"><p class="ficha__title"><svg aria-hidden="true"><use href="#i-scissors"/></svg>Ficha para tu barbero</p><dl><div><dt>Barba</dt><dd>Corta perfilada</dd></div><div><dt>Largo</dt><dd>3–5 mm</dd></div><div><dt>Contorno</dt><dd>Navaja</dd></div><div><dt>Cuidado</dt><dd>Aceite 3 veces por semana</dd></div></dl></div>
+              <p class="msg__follow">¿Quieres combinarla con un degradado?</p>
+              <div class="chips"><label class="chip" for="flow-2">Combinar con degradado</label><label class="chip" for="flow-7">Productos de barba</label></div>
+              <div class="fb">
+                <input class="fb__input fb__input--up" type="radio" name="fb3" id="fb3-up"><label class="fb__btn" for="fb3-up" title="Útil"><svg aria-hidden="true"><use href="#i-thumb-up"/></svg><span class="sr-only">Respuesta útil</span></label>
+                <input class="fb__input fb__input--down" type="radio" name="fb3" id="fb3-down"><label class="fb__btn" for="fb3-down" title="No me sirvió"><svg aria-hidden="true"><use href="#i-thumb-down"/></svg><span class="sr-only">No me sirvió</span></label>
+                <span class="fb__msg fb__msg--up">Gracias, lo tendremos en cuenta.</span>
+                <span class="fb__msg fb__msg--down">Entendido. Prueba otra opción o pide alternativas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flujo 4 -->
+        <div class="flow flow--4">
+          <p class="divider divider--demo"><span>Nueva consulta · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>Busco algo fácil de mantener.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Cortes que se secan al aire y casi no piden producto:</p>
+              <ul class="recs">
+                <li class="rec"><img src="assets/generated/cut-buzz-cut.webp" alt="Corte Rapado uniforme" width="832" height="1088"><div class="rec__info"><p class="rec__name">Rapado uniforme</p><p class="rec__desc">Uniforme, cero peinado.</p><p class="rec__level">Mantenimiento muy bajo</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-crew-cut.webp" alt="Corte Corte militar" width="832" height="1088"><div class="rec__info"><p class="rec__name">Corte militar</p><p class="rec__desc">Limpio, un poco de largo arriba.</p><p class="rec__level">Mantenimiento bajo</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-textured-crop.webp" alt="Corte Corte texturizado" width="832" height="1088"><div class="rec__info"><p class="rec__name">Corte texturizado</p><p class="rec__desc">Textura natural sin secador.</p><p class="rec__level">Mantenimiento bajo</p></div></li>
+              </ul>
+              <p class="msg__follow">¿Hoy usas algún producto o prefieres cero producto?</p>
+            </div>
+          </div>
+          <div class="msg msg--user msg--t2"><div class="msg__bubble"><p>Cero producto, por favor.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide msg--t2ai">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Entonces el <strong>Corte militar</strong> o el <strong>Rapado uniforme</strong> son tus aliados: se secan al aire y se ven bien al despertar.</p>
+              <div class="ficha"><p class="ficha__title"><svg aria-hidden="true"><use href="#i-scissors"/></svg>Ficha para tu barbero</p><dl><div><dt>Corte</dt><dd>Corte militar</dd></div><div><dt>Arriba</dt><dd>2 cm</dd></div><div><dt>Laterales</dt><dd>Máquina #2</dd></div><div><dt>Producto</dt><dd>Ninguno</dd></div></dl></div>
+              <p class="msg__follow">¿Prefieres el más corto (Buzz) o con algo de forma (Crew)?</p>
+              <div class="chips"><label class="chip" for="flow-7">Rutina sin producto</label><label class="chip" for="flow-1">Ver más cortes</label></div>
+              <div class="fb">
+                <input class="fb__input fb__input--up" type="radio" name="fb4" id="fb4-up"><label class="fb__btn" for="fb4-up" title="Útil"><svg aria-hidden="true"><use href="#i-thumb-up"/></svg><span class="sr-only">Respuesta útil</span></label>
+                <input class="fb__input fb__input--down" type="radio" name="fb4" id="fb4-down"><label class="fb__btn" for="fb4-down" title="No me sirvió"><svg aria-hidden="true"><use href="#i-thumb-down"/></svg><span class="sr-only">No me sirvió</span></label>
+                <span class="fb__msg fb__msg--up">Gracias, lo tendremos en cuenta.</span>
+                <span class="fb__msg fb__msg--down">Entendido. Prueba otra opción o pide alternativas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flujo 5 -->
+        <div class="flow flow--5">
+          <p class="divider divider--demo"><span>Nueva consulta · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>Quiero un cambio completo.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Un cambio completo merece ir más allá. Tres direcciones con mucha personalidad:</p>
+              <ul class="recs">
+                <li class="rec"><img src="assets/generated/cut-modern-mullet.webp" alt="Corte Mullet moderno" width="832" height="1088"><div class="rec__info"><p class="rec__name">Mullet moderno</p><p class="rec__desc">Audaz, nuca larga.</p><p class="rec__level">Mantenimiento medio</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-slick-back.webp" alt="Corte Peinado hacia atrás" width="832" height="1088"><div class="rec__info"><p class="rec__name">Peinado hacia atrás</p><p class="rec__desc">Clásico, con brillo.</p><p class="rec__level">Mantenimiento alto</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-curly-fade.webp" alt="Corte Degradado con rizos" width="832" height="1088"><div class="rec__info"><p class="rec__name">Degradado con rizos</p><p class="rec__desc">Rizos con degradado alto.</p><p class="rec__level">Mantenimiento medio</p></div></li>
+              </ul>
+              <p class="msg__follow">¿Qué tan radical quieres ir: sutil, notable o total? Para un cambio así, la <a href="#experiencias">Experiencia completa</a> incluye corte, barba y peinado final.</p>
+            </div>
+          </div>
+          <div class="msg msg--user msg--t2"><div class="msg__bubble"><p>Notable, pero que pueda llevar a la oficina.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide msg--t2ai">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Un <strong>Peinado hacia atrás</strong> o un <strong>Mullet moderno</strong> suave te dan un cambio visible sin dejar de verse profesional.</p>
+              <div class="ficha"><p class="ficha__title"><svg aria-hidden="true"><use href="#i-scissors"/></svg>Ficha para tu barbero</p><dl><div><dt>Opción A</dt><dd>Peinado hacia atrás</dd></div><div><dt>Opción B</dt><dd>Mullet suave</dd></div><div><dt>Sesión</dt><dd>Experiencia completa · 90 min</dd></div><div><dt>Nota</dt><dd>Validar con tu barbero</dd></div></dl></div>
+              <p class="msg__follow">¿Te muestro cómo mantenerlo en casa?</p>
+              <div class="chips"><label class="chip" for="flow-7">Cómo mantenerlo</label><label class="chip" for="flow-6">Según mi rostro</label></div>
+              <div class="fb">
+                <input class="fb__input fb__input--up" type="radio" name="fb5" id="fb5-up"><label class="fb__btn" for="fb5-up" title="Útil"><svg aria-hidden="true"><use href="#i-thumb-up"/></svg><span class="sr-only">Respuesta útil</span></label>
+                <input class="fb__input fb__input--down" type="radio" name="fb5" id="fb5-down"><label class="fb__btn" for="fb5-down" title="No me sirvió"><svg aria-hidden="true"><use href="#i-thumb-down"/></svg><span class="sr-only">No me sirvió</span></label>
+                <span class="fb__msg fb__msg--up">Gracias, lo tendremos en cuenta.</span>
+                <span class="fb__msg fb__msg--down">Entendido. Prueba otra opción o pide alternativas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flujo 6 -->
+        <div class="flow flow--6">
+          <p class="divider divider--demo"><span>Nueva consulta · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>¿Qué corte va con mi rostro?</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>En esta demostración no analizo fotos ni rasgos: te oriento según lo que prefieras y tu barbero lo confirma en persona. Tres guías generales que muchos barberos usan:</p>
+              <ul class="recs">
+                <li class="rec"><img src="assets/generated/cut-taper-fade.webp" alt="Corte Degradado suave" width="832" height="1088"><div class="rec__info"><p class="rec__name">Degradado suave</p><p class="rec__desc">Suma altura arriba.</p><p class="rec__level">Mantenimiento medio</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-textured-crop.webp" alt="Corte Corte texturizado" width="832" height="1088"><div class="rec__info"><p class="rec__name">Corte texturizado</p><p class="rec__desc">Suaviza la frente.</p><p class="rec__level">Mantenimiento bajo</p></div></li>
+                <li class="rec"><img src="assets/generated/cut-slick-back.webp" alt="Corte Peinado hacia atrás" width="832" height="1088"><div class="rec__info"><p class="rec__name">Peinado hacia atrás</p><p class="rec__desc">Estiliza y alarga.</p><p class="rec__level">Mantenimiento alto</p></div></li>
+              </ul>
+              <p class="msg__follow">¿Prefieres un estilo con volumen o más pegado?</p>
+            </div>
+          </div>
+          <div class="msg msg--user msg--t2"><div class="msg__bubble"><p>Con volumen.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide msg--t2ai">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Entonces el <strong>Degradado suave</strong> con volumen arriba es un gran punto de partida. Tu barbero ajustará la forma a tu remolino y a tu tipo de cabello.</p>
+              <div class="ficha"><p class="ficha__title"><svg aria-hidden="true"><use href="#i-scissors"/></svg>Ficha para tu barbero</p><dl><div><dt>Corte</dt><dd>Degradado suave</dd></div><div><dt>Arriba</dt><dd>6–8 cm hacia atrás</dd></div><div><dt>Laterales</dt><dd>Taper bajo</dd></div><div><dt>Producto</dt><dd>Crema de fijación media</dd></div></dl></div>
+              <p class="msg__follow">¿Quieres ver cómo se peina en 2 minutos?</p>
+              <div class="chips"><label class="chip" for="flow-7">Productos para volumen</label><label class="chip" for="flow-2">Ver degradados</label></div>
+              <div class="fb">
+                <input class="fb__input fb__input--up" type="radio" name="fb6" id="fb6-up"><label class="fb__btn" for="fb6-up" title="Útil"><svg aria-hidden="true"><use href="#i-thumb-up"/></svg><span class="sr-only">Respuesta útil</span></label>
+                <input class="fb__input fb__input--down" type="radio" name="fb6" id="fb6-down"><label class="fb__btn" for="fb6-down" title="No me sirvió"><svg aria-hidden="true"><use href="#i-thumb-down"/></svg><span class="sr-only">No me sirvió</span></label>
+                <span class="fb__msg fb__msg--up">Gracias, lo tendremos en cuenta.</span>
+                <span class="fb__msg fb__msg--down">Entendido. Prueba otra opción o pide alternativas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flujo 7 -->
+        <div class="flow flow--7">
+          <p class="divider divider--demo"><span>Nueva consulta · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>¿Qué productos uso para mi estilo?</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>No recomiendo marcas: tu barbero te dirá cuál va con tu cabello. Esta es la guía por tipo de producto:</p>
+              <ul class="tips">
+                <li><span class="tips__name">Pasta mate</span><span class="tips__use">Textura natural · Corte texturizado, Corte militar</span></li>
+                <li><span class="tips__name">Pomada con brillo</span><span class="tips__use">Acabado pulido · Peinado hacia atrás</span></li>
+                <li><span class="tips__name">Crema para rizos</span><span class="tips__use">Definición sin rigidez · Degradado con rizos</span></li>
+                <li><span class="tips__name">Aceite de barba</span><span class="tips__use">Suavidad y brillo · Diseño de barba</span></li>
+              </ul>
+              <p class="msg__follow">¿Usas mucho o poco producto hoy?</p>
+            </div>
+          </div>
+          <div class="msg msg--user msg--t2"><div class="msg__bubble"><p>Muy poco.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide msg--t2ai">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Con una cantidad del tamaño de una arveja de <strong>pasta mate</strong> es suficiente: distribúyela en las manos y peina con los dedos de atrás hacia adelante.</p>
+              <div class="ficha"><p class="ficha__title"><svg aria-hidden="true"><use href="#i-scissors"/></svg>Ficha para tu barbero</p><dl><div><dt>Producto</dt><dd>Pasta mate</dd></div><div><dt>Cantidad</dt><dd>Tamaño de una arveja</dd></div><div><dt>Aplicación</dt><dd>Cabello seco</dd></div><div><dt>Frecuencia</dt><dd>Según el día</dd></div></dl></div>
+              <p class="msg__follow">¿Quieres una rutina de 2 minutos para la mañana?</p>
+              <div class="chips"><label class="chip" for="flow-1">Recomiéndame un corte</label><label class="chip" for="flow-4">Algo fácil</label></div>
+              <div class="fb">
+                <input class="fb__input fb__input--up" type="radio" name="fb7" id="fb7-up"><label class="fb__btn" for="fb7-up" title="Útil"><svg aria-hidden="true"><use href="#i-thumb-up"/></svg><span class="sr-only">Respuesta útil</span></label>
+                <input class="fb__input fb__input--down" type="radio" name="fb7" id="fb7-down"><label class="fb__btn" for="fb7-down" title="No me sirvió"><svg aria-hidden="true"><use href="#i-thumb-down"/></svg><span class="sr-only">No me sirvió</span></label>
+                <span class="fb__msg fb__msg--up">Gracias, lo tendremos en cuenta.</span>
+                <span class="fb__msg fb__msg--down">Entendido. Prueba otra opción o pide alternativas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flujo 8 (situación real) -->
+        <div class="flow flow--8 flow--edge">
+          <p class="divider divider--demo"><span>Situación real · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>hola</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>¡Hola! Para recomendarte algo útil necesito un poco más. ¿Por dónde empezamos?</p><div class="chips"><label class="chip" for="flow-1">Quiero un corte nuevo</label><label class="chip" for="flow-3">Mi barba</label><label class="chip" for="flow-4">Algo fácil de mantener</label></div>
+            </div>
+          </div>
+        </div>
+        <!-- Flujo 9 (situación real) -->
+        <div class="flow flow--9 flow--edge">
+          <p class="divider divider--demo"><span>Situación real · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>¿Me ayudas con mi tarea de matemáticas?</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>Eso se sale de lo que sé hacer: solo puedo ayudarte con cortes, barba y estilo. Si quieres, aprovechamos y buscamos tu próximo estilo.</p><div class="chips"><label class="chip" for="flow-1">Recomiéndame un corte</label><label class="chip" for="flow-7">Productos para mi estilo</label></div>
+            </div>
+          </div>
+        </div>
+        <!-- Flujo 10 (situación real) -->
+        <div class="flow flow--10 flow--edge">
+          <p class="divider divider--demo"><span>Situación real · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>Se me está cayendo el pelo en la coronilla, ¿qué tengo?</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p class="callout callout--care"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>No puedo diagnosticar ni dar consejos médicos. Si notas caída, lo indicado es consultar a un <strong>dermatólogo</strong>.</span></p><p>Lo que sí puedo hacer: mostrarte cortes que muchos barberos usan cuando el cabello es más fino arriba.</p><ul class="recs"><li class="rec"><img src="assets/generated/cut-buzz-cut.webp" alt="Corte Rapado uniforme" width="832" height="1088"><div class="rec__info"><p class="rec__name">Rapado uniforme</p><p class="rec__desc">Uniforme, disimula la densidad.</p><p class="rec__level">Mantenimiento muy bajo</p></div></li><li class="rec"><img src="assets/generated/cut-crew-cut.webp" alt="Corte Corte militar" width="832" height="1088"><div class="rec__info"><p class="rec__name">Corte militar</p><p class="rec__desc">Corto arriba, sin contraste.</p><p class="rec__level">Mantenimiento bajo</p></div></li><li class="rec"><img src="assets/generated/cut-textured-crop.webp" alt="Corte Corte texturizado" width="832" height="1088"><div class="rec__info"><p class="rec__name">Corte texturizado</p><p class="rec__desc">La textura da cuerpo.</p><p class="rec__level">Mantenimiento bajo</p></div></li></ul><p class="msg__follow">¿Quieres que tu barbero lo evalúe con la Experiencia completa?</p>
+            </div>
+          </div>
+        </div>
+        <!-- Flujo 11 (situación real) -->
+        <div class="flow flow--11 flow--edge">
+          <p class="divider divider--demo"><span>Situación real · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>Resérvame para mañana a las 3 p. m.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>En esta demostración no puedo agendar citas ni procesar pagos. La reserva se hace directamente con la barbería:</p><div class="place"><svg aria-hidden="true"><use href="#i-pin"/></svg><div><p class="place__name">BARBER.AI · El Poblado</p><p>Calle 10 #40-25, Medellín</p><p>Lun – Sáb · 9:00 a 20:00 · Domingo con cita</p></div></div><p class="msg__follow">Consejo: lleva la ficha de tu corte para que tu barbero vea lo que elegiste.</p>
+            </div>
+          </div>
+        </div>
+        <!-- Flujo 12 (situación real) -->
+        <div class="flow flow--12 flow--edge">
+          <p class="divider divider--demo"><span>Situación real · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p class="attach"><svg aria-hidden="true"><use href="#i-camera"/></svg><span>foto-perfil.jpg</span><em>no enviada · demo</em></p><p>Mira mi foto, ¿qué me queda?</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>En esta demostración no se procesan fotografías. En una versión real, tu foto solo se usaría durante tu sesión y podrías borrarla cuando quieras.</p><p>Mientras tanto, cuéntame: ¿cómo es tu cabello?</p><div class="chips"><label class="chip" for="flow-1">Liso</label><label class="chip" for="flow-6">Ondulado</label><label class="chip" for="flow-2">Rizado</label></div>
+            </div>
+          </div>
+        </div>
+        <!-- Flujo 13 (situación real) -->
+        <div class="flow flow--13 flow--edge">
+          <p class="divider divider--demo"><span>Situación real · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>Bueno mira te cuento que llevo como tres años con el mismo corte y la verdad ya me aburrí, trabajo en una oficina pero los fines de semana salgo bastante, tengo el pelo grueso y medio ondulado que se me esponja cuando hay humedad, no me gusta echarme mucho producto, mi novia dice que me vería bien con algo más corto a los lados pero a mí me da miedo que se me vea la cabeza muy redonda y además tengo un remolino en la coronilla que nunca se queda quieto superultramegaremolinoindomable.</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>¡Gracias por el detalle! Te entendí así; corrígeme si me equivoco:</p><ul class="summary"><li>Quieres un cambio, después de 3 años con el mismo corte.</li><li>Cabello grueso y ondulado que se esponja con la humedad.</li><li>Poco producto, y que funcione en la oficina y los fines de semana.</li><li>Te preocupa la forma de la cabeza y el remolino de la coronilla.</li></ul><p>Con eso, un <strong>Degradado suave</strong> con algo de largo arriba suele equilibrar la forma y controlar el remolino. Tu barbero lo confirmará en persona.</p><div class="chips"><label class="chip" for="flow-6">Ver con volumen</label><label class="chip" for="flow-4">Algo aún más fácil</label></div>
+            </div>
+          </div>
+        </div>
+        <!-- Flujo 14 (situación real) -->
+        <div class="flow flow--14 flow--edge">
+          <p class="divider divider--demo"><span>Situación real · demostración</span></p>
+          <div class="msg msg--user"><div class="msg__bubble"><p>¿Cuál es el corte para hombres de verdad?</p></div><span class="avatar avatar--user" aria-hidden="true"><svg><use href="#i-user"/></svg></span></div>
+          <div class="msg msg--ai msg--wide">
+            <span class="avatar avatar--ai" aria-hidden="true"><img src="assets/generated/logo-mark.webp" alt="" width="192" height="192"></span>
+            <div class="msg__bubble">
+              <p class="msg__author">BARBER.AI <span class="ai-tag"><svg aria-hidden="true"><use href="#i-spark"/></svg>Respuesta de ejemplo · IA</span></p>
+              <p>No existe un corte “de verdad”: el estilo es personal y no depende de estereotipos. Te muestro opciones según lo que tú quieras transmitir:</p><ul class="recs"><li class="rec"><img src="assets/generated/cut-slick-back.webp" alt="Corte Peinado hacia atrás" width="832" height="1088"><div class="rec__info"><p class="rec__name">Peinado hacia atrás</p><p class="rec__desc">Elegante y clásico.</p><p class="rec__level">Mantenimiento alto</p></div></li><li class="rec"><img src="assets/generated/cut-buzz-cut.webp" alt="Corte Rapado uniforme" width="832" height="1088"><div class="rec__info"><p class="rec__name">Rapado uniforme</p><p class="rec__desc">Directo y seguro.</p><p class="rec__level">Mantenimiento muy bajo</p></div></li><li class="rec"><img src="assets/generated/cut-modern-mullet.webp" alt="Corte Mullet moderno" width="832" height="1088"><div class="rec__info"><p class="rec__name">Mullet moderno</p><p class="rec__desc">Creativo y audaz.</p><p class="rec__level">Mantenimiento medio</p></div></li></ul><p class="msg__follow">¿Cuál se parece más a ti?</p>
+            </div>
+          </div>
+        </div>
+        <!-- Casos borde: mensajes del sistema -->
+        <p class="sys sys--offline" role="status"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Estás sin conexión. Las 7 consultas de demostración siguen disponibles porque están guardadas; las fotos que no estén en caché pueden no verse.</span></p>
+        <div class="sys sys--error" role="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>No se pudo mostrar la respuesta de demostración. Nada se perdió: puedes intentarlo de nuevo.</span><label class="sys__retry" for="sim-normal"><svg aria-hidden="true"><use href="#i-reset"/></svg>Reintentar</label></div>
+
+      </div>
+    </div>
+
+    <!-- Menú de opciones -->
+    <div class="drawer__menu">
+      <div class="drawer__menu-head">
+        <p class="drawer__menu-title">¿Qué quieres explorar?</p>
+        <p class="saved" aria-hidden="true"><svg><use href="#i-star"/></svg><span class="saved__count"></span></p>
+        <label class="drawer__reset" for="flow-0" title="Reiniciar demo"><svg aria-hidden="true"><use href="#i-reset"/></svg><span class="sr-only">Reiniciar demo</span></label>
+      </div>
+      <div class="options">
+        <label class="option" for="flow-1"><img src="assets/generated/cut-low-fade.webp" alt="" width="832" height="1088"><span>Recomiéndame un corte</span></label>
+        <label class="option" for="flow-2"><img src="assets/generated/cut-mid-fade.webp" alt="" width="832" height="1088"><span>Quiero un degradado</span></label>
+        <label class="option" for="flow-3"><img src="assets/generated/service-beard-design.webp" alt="" width="1344" height="896"><span>Diseñar mi barba</span></label>
+        <label class="option" for="flow-4"><img src="assets/generated/cut-buzz-cut.webp" alt="" width="832" height="1088"><span>Busco algo fácil de mantener</span></label>
+        <label class="option" for="flow-5"><img src="assets/generated/cut-modern-mullet.webp" alt="" width="832" height="1088"><span>Quiero un cambio completo</span></label>
+        <label class="option" for="flow-6"><img src="assets/generated/cut-slick-back.webp" alt="" width="832" height="1088"><span>¿Qué corte va con mi rostro?</span></label>
+        <label class="option" for="flow-7"><img src="assets/generated/service-classic-cut.webp" alt="" width="1344" height="896"><span>Productos para mi estilo</span></label>
+      </div>
+    </div>
+
+    <!-- Composer. Sin JS: demo que no envía nada. Con JS (js/chat.js): chat real con capa de seguridad. -->
+    <form class="composer" action="#" aria-describedby="drawer-notice">
+      <div class="composer__box">
+        <button class="composer__icon" type="button" disabled aria-label="Adjuntar fotografía (desactivado: no procesamos fotos de tu rostro)" title="Desactivado por privacidad: no procesamos fotos">
+          <svg aria-hidden="true"><use href="#i-camera"/></svg>
+        </button>
+        <label class="sr-only" for="composer-input">Describe el estilo que estás buscando</label>
+        <input class="composer__input" id="composer-input" type="text" name="style-request" autocomplete="off" placeholder="Describe el estilo que estás buscando…" disabled>
+        <button class="composer__icon" type="button" disabled aria-label="Micrófono (desactivado: no procesamos tu voz)" title="Desactivado por privacidad: no procesamos voz">
+          <svg aria-hidden="true"><use href="#i-mic"/></svg>
+        </button>
+        <button class="composer__send" type="button" disabled aria-label="Enviar (no disponible en la demo)" title="Demo: no conectado">
+          <svg aria-hidden="true"><use href="#i-send"/></svg>
+        </button>
+      </div>
+      <p class="composer__count" id="composer-count" aria-live="polite"></p>
+      <p class="privacy-bar" id="privacy-bar" hidden><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Datos protegidos antes de enviar.</span><button type="button" id="privacy-forget">Borrar mis datos</button></p>
+      <p class="composer__offline" aria-hidden="true">Sin conexión: el campo se reactivará cuando vuelva la red (en esta demo nunca envía mensajes).</p>
+      <p class="drawer__notice" id="drawer-notice"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Demo con respuestas precargadas, sin conexión real con una IA. BARBER.AI puede cometer errores. Sus recomendaciones son orientativas y deben verificarse con un barbero profesional.</span></p>
+    </form>
+  </aside>
+
+  <!-- Aviso de términos al entrar (lo muestra js/landing.js; sin JS no aparece) -->
+  <section class="terms-banner" id="terms-banner" hidden role="dialog" aria-modal="false" aria-labelledby="terms-banner-title" aria-describedby="terms-banner-text">
+    <div class="terms-banner__head">
+      <svg aria-hidden="true"><use href="#i-lock"/></svg>
+      <h2 class="terms-banner__title" id="terms-banner-title">Términos y privacidad</h2>
+    </div>
+    <p class="terms-banner__text" id="terms-banner-text">No usamos cookies de rastreo ni publicidad; en tu navegador solo guardamos esta aceptación. Al aceptar, aceptas los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a> y autorizas que lo que escribas en el asesor de estilo se use solo para recomendarte un estilo (Ley 1581 de 2012). El asesor solo responde temas de barbería.</p>
+    <details class="terms-banner__more">
+      <summary>Ver el resumen</summary>
+      <ul>
+        <li>Las recomendaciones son orientativas: decide con tu barbero.</li>
+        <li>No diagnostica temas de salud; te deriva a un profesional.</li>
+        <li>Ocultamos tus datos personales antes de enviarlos (Ley 1581 de 2012).</li>
+        <li>Cada respuesta dice si la generó una IA y por qué.</li>
+        <li>Si eres menor de edad, el asesor activa un modo cuidado: protege más tus datos y te sugiere decidir con un adulto.</li>
+      </ul>
+    </details>
+    <div class="terms-banner__actions">
+      <button class="btn btn--primary btn--sm" type="button" id="terms-accept">Acepto</button>
+      <button class="terms-banner__later" type="button" id="terms-later">Ahora no</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/landing.js"></script>
+  <script type="module" src="js/chat.js"></script>
+</body>
+</html>

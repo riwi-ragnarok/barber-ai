@@ -1,0 +1,5 @@
+# Llaves y configuración local: NUNCA al repositorio
+.env
+.env.*
+!.env.example
+node_modules/
