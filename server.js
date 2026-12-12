@@ -9,6 +9,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runGuard } from "./js/safety/guard.js";
+import { classify } from "./js/safety/classify.js";
+import { redact } from "./js/safety/pii.js";
 import { SYSTEM_PROMPT, SYSTEM_PROMPT_MINOR, RESPONSE_SCHEMA } from "./js/providers/remote.js";
 import { LIMITS } from "./js/policy.js";
 
@@ -107,7 +109,30 @@ export function parseChatBody(body) {
     clean.push({ role: m.role, content: m.content });
   }
   if (clean[clean.length - 1].role !== "user") return null;
-  return { text: clean[clean.length - 1].content, history: clean.slice(0, -1) };
+  return { text: clean[clean.length - 1].content, history: sanitizeHistory(clean.slice(0, -1)) };
+}
+
+/**
+ * El historial viene del cliente: no se confía en él. Cada turno se anonimiza y se descartan
+ * los que la capa de seguridad nunca habría dejado pasar (inyección, crisis, salud, fuera de tema).
+ * Los turnos del asistente también se anonimizan y se recortan, por si alguien los fabrica.
+ */
+export function sanitizeHistory(history) {
+  const out = [];
+  for (const m of history) {
+    const flags = classify(m.content);
+    if (flags.injection) continue;
+    if (m.role === "user") {
+      if (flags.crisis || flags.health) continue;
+      const short = m.content.trim().split(/\s+/).length <= 8;
+      if (!flags.onTopic && !flags.greeting && !(short && out.length > 0)) continue;
+    }
+    const content = redact(m.content).text.slice(0, m.role === "user" ? LIMITS.maxInputChars : 600);
+    out.push({ role: m.role, content });
+  }
+  // Debe empezar con un turno del usuario para que el seguimiento corto tenga contexto válido.
+  while (out.length && out[0].role !== "user") out.shift();
+  return out;
 }
 
 /** Lógica de /api/chat separada de HTTP para poder probarla. */
@@ -141,13 +166,21 @@ const PUBLIC_FILES = new Set(["index.html", "terminos.html", "styles.css"]);
 const PUBLIC_DIRS = ["js/", "assets/"];
 
 export function publicPath(urlPath) {
-  let rel = decodeURIComponent(urlPath.split("?")[0]).replace(/^\/+/, "");
+  let rel;
+  try { rel = decodeURIComponent(String(urlPath).split("?")[0]).replace(/^\/+/, ""); } catch { return null; }
   if (rel === "") rel = "index.html";
+  // En Windows "\" también separa carpetas: se rechaza, igual que bytes de control.
+  if (/[\\\0-\x1f]/.test(rel)) return null;
   const norm = path.posix.normalize(rel);
   if (norm.startsWith("..") || norm.split("/").some((s) => s.startsWith("."))) return null;
   if (!PUBLIC_FILES.has(norm) && !PUBLIC_DIRS.some((d) => norm.startsWith(d))) return null;
   if (!TYPES[path.extname(norm)]) return null;
-  return path.join(ROOT, norm);
+  // Comprobación final: la ruta real debe quedar dentro de un archivo o carpeta pública.
+  const abs = path.resolve(ROOT, norm);
+  const allowed = [...PUBLIC_FILES].map((f) => path.resolve(ROOT, f));
+  const allowedDirs = PUBLIC_DIRS.map((d) => path.resolve(ROOT, d) + path.sep);
+  if (!allowed.includes(abs) && !allowedDirs.some((d) => abs.startsWith(d))) return null;
+  return abs;
 }
 
 const SECURITY_HEADERS = {
