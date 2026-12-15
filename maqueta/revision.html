@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisión | Maqueta del asesor BARBER.AI</title>
+  <meta name="theme-color" content="#f1eee9">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <nav class="recorrido" aria-label="Pantallas de la maqueta">
+    <span>Maqueta</span>
+    <ul>
+        <li><a href="index.html">Vacío</a></li>
+        <li><a href="cargando.html">Cargando</a></li>
+        <li><a href="respuesta.html">Respuesta</a></li>
+        <li><a href="error.html">Error</a></li>
+        <li><a href="persona.html">Persona</a></li>
+        <li><a href="revision.html" aria-current="page">Revisión</a></li>
+    </ul>
+  </nav>
+  <div class="app">
+    <header class="ficha">
+      <div class="marca">
+        <img src="img/logo-mark.webp" alt="" width="192" height="192">
+        <div>
+          <h1>Asesor de estilo</h1>
+          <p>BARBER.AI, asistente con IA</p>
+        </div>
+      </div>
+      <section class="limites" aria-labelledby="t-limites">
+        <h2 id="t-limites">Lo que este asistente no hace</h2>
+        <ul>
+          <li>diagnostica la piel ni el cabello.</li>
+          <li>agenda citas ni recibe pagos.</li>
+          <li>analiza fotos de tu rostro.</li>
+        </ul>
+        <p>Puede equivocarse. El corte lo decides con tu barbero.</p>
+      </section>
+      <section class="humano" aria-labelledby="t-humano">
+        <h2 class="solo-lector" id="t-humano">Ayuda de una persona</h2>
+        <a class="boton" href="persona.html">Hablar con la secretaría</a>
+      </section>
+      <img class="foto" src="img/interior-night.webp" alt="Interior de la barbería de noche, con las sillas frente a los espejos">
+    </header>
+    <main class="hoja" id="contenido">
+      <h2>Qué corregimos</h2>
+      <p>No alcanzamos a probar la maqueta con otro equipo. Estos cambios salieron de nuestra propia revisión, en computador y en celular.</p>
+      <div class="tabla" tabindex="0" role="region" aria-label="Cambios de la revisión">
+        <table>
+          <thead><tr><th scope="col">Problema</th><th scope="col">Antes</th><th scope="col">Después</th></tr></thead>
+          <tbody>
+            <tr><td>El campo de la pregunta no servía.</td><td>El botón Enviar estaba desactivado.</td><td><a href="index.html">Enviar lleva al siguiente paso</a> y se desactiva mientras carga.</td></tr>
+            <tr><td>Un problema de salud llegaba a quien no era.</td><td>La pantalla decía que hablaras con el barbero si te ardía o se te caía el cabello.</td><td><a href="persona.html">Ahora te manda primero a un dermatólogo.</a></td></tr>
+            <tr><td>En celular, los enlaces de arriba ocupaban mucho espacio.</td><td>Tres filas de enlaces.</td><td>Dos filas, con nombres más cortos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Prueba pendiente</h3>
+      <p>Cuando la probemos con otro equipo, le pediremos esto sin ayudarle:</p>
+      <ol class="tareas">
+        <li>Pide un corte para cabello rizado y di de dónde salió la recomendación.</li>
+        <li>Di dos cosas que este asistente no hace.</li>
+        <li>Haz la segunda pregunta y di qué harías después del error.</li>
+        <li>Busca a una persona y di a quién vas a contactar.</li>
+      </ol>
+    </main>
+  </div>
+</body>
+</html>

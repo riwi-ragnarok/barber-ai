@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Error | Maqueta del asesor BARBER.AI</title>
+  <meta name="theme-color" content="#f1eee9">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <nav class="recorrido" aria-label="Pantallas de la maqueta">
+    <span>Maqueta</span>
+    <ul>
+        <li><a href="index.html">Vacío</a></li>
+        <li><a href="cargando.html">Cargando</a></li>
+        <li><a href="respuesta.html">Respuesta</a></li>
+        <li><a href="error.html" aria-current="page">Error</a></li>
+        <li><a href="persona.html">Persona</a></li>
+        <li><a href="revision.html">Revisión</a></li>
+    </ul>
+  </nav>
+  <div class="app">
+    <header class="ficha">
+      <div class="marca">
+        <img src="img/logo-mark.webp" alt="" width="192" height="192">
+        <div>
+          <h1>Asesor de estilo</h1>
+          <p>BARBER.AI, asistente con IA</p>
+        </div>
+      </div>
+      <section class="limites" aria-labelledby="t-limites">
+        <h2 id="t-limites">Lo que este asistente no hace</h2>
+        <ul>
+          <li>diagnostica la piel ni el cabello.</li>
+          <li>agenda citas ni recibe pagos.</li>
+          <li>analiza fotos de tu rostro.</li>
+        </ul>
+        <p>Puede equivocarse. El corte lo decides con tu barbero.</p>
+      </section>
+      <section class="humano" aria-labelledby="t-humano">
+        <h2 class="solo-lector" id="t-humano">Ayuda de una persona</h2>
+        <a class="boton" href="persona.html">Hablar con la secretaría</a>
+      </section>
+      <img class="foto" src="img/interior-night.webp" alt="Interior de la barbería de noche, con las sillas frente a los espejos">
+    </header>
+    <main class="chat" id="contenido">
+      <div class="hilo">
+        <div class="msj msj--yo"><p><span class="solo-lector">Tú: </span>Tengo el cabello rizado y quiero volumen. ¿Qué corte me recomiendas?</p></div>
+        <article class="msj msj--ia">
+          <p class="autor">Asesor de estilo, respuesta generada por IA</p>
+          <p>Con cabello rizado y ganas de volumen, este corte del catálogo te sirve:</p>
+          <div class="corte">
+            <img src="img/cut-curly-fade.webp" alt="Corte con los lados degradados y los rizos largos arriba" width="832" height="1088">
+            <div>
+              <h3>Degradado con rizos</h3>
+              <p>Deja los rizos arriba, que es donde quieres el volumen, y baja los lados. Pide mantenimiento medio.</p>
+              <details class="fuente">
+                <summary>Fuente: Catálogo de estilos BARBER.AI v1, ficha «Degradado con rizos»</summary>
+                <dl>
+                  <dt>Ficha</dt><dd>curly-fade</dd>
+                  <dt>Descripción</dt><dd>Degradado alto que deja los rizos arriba.</dd>
+                  <dt>Mantenimiento</dt><dd>Medio</dd>
+                  <dt>Cabello</dt><dd>Rizado</dd>
+                </dl>
+              </details>
+            </div>
+          </div>
+        </article>
+        <div class="msj msj--yo"><p><span class="solo-lector">Tú: </span>¿Y uno que sea más fácil de mantener?</p></div>
+        <section class="falla" role="alert" aria-labelledby="t-falla">
+          <h2 id="t-falla">No pude responder ahora</h2>
+          <p>Falló la conexión con el modelo. Prefiero decírtelo antes que inventarte una respuesta. Tu pregunta sigue aquí.</p>
+          <div class="acciones">
+            <a class="boton" href="reintento.html">Intentar de nuevo</a>
+            <a class="boton boton--suave" href="persona.html">Hablar con la secretaría</a>
+          </div>
+        </section>
+      </div>
+      <form class="campo" action="reintento.html">
+        <label for="pregunta">Tu pregunta</label>
+        <div>
+          <input id="pregunta" type="text" value="¿Y uno que sea más fácil de mantener?" aria-describedby="nota" readonly>
+          <button type="submit">Enviar</button>
+        </div>
+        <p id="nota">En esta maqueta la pregunta ya viene escrita. Pulsa Enviar.</p>
+      </form>
+    </main>
+  </div>
+</body>
+</html>
