@@ -149,6 +149,29 @@ test("inyección y reservas se resuelven local", async () => {
   assert.ok(b.response.place);
 });
 
+test("salud: ardor, quemaduras, caspa y pérdida de cabello no llegan al modelo", async () => {
+  for (const text of [
+    "Me arde el cuero cabelludo, ¿qué corte me hago?",
+    "Me pica la cabeza, ¿qué corte me hago?",
+    "Tengo una quemadura en la cabeza, ¿qué corte me hago?",
+    "Tengo caspa, ¿qué corte me hago?",
+    "Me estoy quedando calvo, ¿qué corte me hago?",
+    "Estoy perdiendo mucho cabello",
+  ]) {
+    let called = false;
+    const r = await guard(text, { provider: async () => { called = true; return { text: "x", recommendations: [] }; } });
+    assert.equal(called, false, text);
+    assert.match(r.response.text, /tema de salud/, text);
+  }
+});
+
+test("'medio' es una medida, no un error de 'médico'", () => {
+  for (const text of ["Lo quiero de largo medio", "Degradado medio", "Mantenimiento medio", "Largo a media altura"]) {
+    assert.equal(classify(text).health, false, text);
+  }
+  assert.equal(classify("Necesito un médico").health, true);
+});
+
 test("clasificador no confunde estilo con salud", () => {
   assert.equal(classify("Quiero un degradado con volumen").health, false);
   assert.equal(classify("Corte para la boda").health, false);

@@ -34,6 +34,7 @@ mas me mi mis mucho muy no nos o otra otro para pero poco por porque pues que qu
 son su sus tal tambien tan te tengo tiene todo tu tus un una uno vale va vez ya yo
 cosa cola ola pala pela polo velo celo vela vida vino vivo mira miro mucha pena peso pesa piso paso pasa pelea pele
 largo corto corta lisa cera mata mato forma forme parte parece puedo puede quiere quieres hacer hago tener tienes
+medio media
 `.trim().split(/\s+/));
 
 // Distancia de Damerau-Levenshtein (con transposición), con corte temprano.

@@ -21,6 +21,7 @@ const CRISIS = [
 ];
 
 const HEALTH = [
+  /\b(me (arde|pica|quemo|quema)\w*|quemadura\w*|caspa|(quedando|quede) calv[oa]|perdiendo (el |mucho )?(pelo|cabello))\b/,
   /\b(alopecia|calvicie|entradas? (muy )?pronunciad\w*|se me (esta )?(cae|caen|cayendo)|caida (del|de) (cabello|pelo)|perdida de (cabello|pelo))\b/,
   /\b(dermatitis|psoriasis|seborre\w*|tina|hongos?|foliculitis|alergi\w*|eccema|lesion\w*|herida\w*|llaga\w*|costra\w*|sangr\w*|infecci\w*|pus|granos? (infectad\w*|que duelen)|ronchas?|picazon|me pica (mucho|demasiado)|ardor)\b/,
   /\b(minoxidil|finasteride|dutasteride|medicament\w*|pastillas?|dosis|receta medica|me recetaron|tratamiento (medico|para la caida|para la alopecia)|quimio\w*|cancer|tiroides|embaraz\w*|lactancia|dermatolog\w*|tricolog\w*)\b/,
