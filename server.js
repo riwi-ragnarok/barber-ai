@@ -16,11 +16,12 @@ import { LIMITS } from "./js/policy.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 8787;
-const PROVIDER_ALIASES = { gpt: "openai", chatgpt: "openai", google: "gemini", claude: "anthropic" };
+const PROVIDER_ALIASES = { gpt: "openai", chatgpt: "openai", google: "gemini", claude: "anthropic", "open-router": "openrouter" };
 const RAW_PROVIDER = (process.env.AI_PROVIDER || "").trim().toLowerCase();
 const PROVIDER = PROVIDER_ALIASES[RAW_PROVIDER] ?? RAW_PROVIDER;
 const API_KEY = (process.env.AI_API_KEY || "").trim();
 const MODEL = (process.env.AI_MODEL || "").trim();
+const MODELS = MODEL.split(",").map((m) => m.trim()).filter(Boolean);
 const MODEL_TIMEOUT_MS = 20_000;
 const MAX_BODY = 16 * 1024;
 
@@ -57,6 +58,23 @@ const ADAPTERS = {
     body: { model: MODEL, store: false, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, ...messages] },
     read: (d) => d?.choices?.[0]?.message?.content ?? "",
   }),
+  // OpenRouter: misma API que OpenAI; el modelo se elige con su id (ej. "openai/gpt-4o-mini").
+  // data_collection "deny": solo se usan proveedores que no guardan ni entrenan con los mensajes.
+  openrouter: (messages, system) => ({
+    url: "https://openrouter.ai/api/v1/chat/completions",
+    headers: { Authorization: `Bearer ${API_KEY}`, "X-Title": "BARBER.AI" },
+    body: {
+      // AI_MODEL admite varios ids separados por coma: si el primero está saturado, OpenRouter usa el siguiente.
+      ...(MODELS.length > 1 ? { models: MODELS } : { model: MODEL }),
+      max_tokens: 1500,
+      temperature: 0.6,
+      response_format: { type: "json_object" },
+      provider: { data_collection: "deny" },
+      messages: [{ role: "system", content: system }, ...messages],
+    },
+    read: (d) => d?.choices?.[0]?.message?.content ?? "",
+    model: (d) => d?.model,
+  }),
   anthropic: (messages, system) => ({
     url: "https://api.anthropic.com/v1/messages",
     headers: { "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
@@ -66,7 +84,7 @@ const ADAPTERS = {
 };
 
 export function configProblem() {
-  if (!ADAPTERS[PROVIDER]) return "AI_PROVIDER debe ser gemini, openai o anthropic";
+  if (!ADAPTERS[PROVIDER]) return "AI_PROVIDER debe ser gemini, openai, anthropic u openrouter";
   if (!API_KEY) return "falta AI_API_KEY";
   if (!MODEL) return "falta AI_MODEL";
   return null;
@@ -86,14 +104,15 @@ ${SYSTEM_PROMPT_MINOR}` : SYSTEM_PROMPT;
       body: JSON.stringify(a.body),
       signal: AbortSignal.timeout(Math.max(1000, deadline - Date.now())),
     });
-    // 400: el modelo no acepta alguna opción (ej. razonamiento mínimo) → reintenta sin ella.
-    if (res.status === 400 && lean) { lean = false; continue; }
+    // 400 en Gemini: el modelo no acepta el razonamiento mínimo → reintenta sin él (solo Gemini lo usa).
+    if (res.status === 400 && lean && PROVIDER === "gemini") { lean = false; continue; }
     // 429/503: saturado → un reintento corto si queda tiempo.
     if ((res.status === 503 || res.status === 429) && attempt < 3 && deadline - Date.now() > 4000) { await new Promise((r) => setTimeout(r, 800)); continue; }
     if (!res.ok) throw new Error(`modelo HTTP ${res.status}`);
-    const parsed = extractJson(a.read(await res.json()));
+    const data = await res.json();
+    const parsed = extractJson(a.read(data));
     if (!parsed) throw new Error("modelo sin JSON");
-    return { ...parsed, meta: { kind: "llm", model: MODEL } };
+    return { ...parsed, meta: { kind: "llm", model: (a.model?.(data) || MODEL).slice(0, 60) } };
   }
   throw new Error("modelo sin respuesta");
 }
@@ -136,7 +155,12 @@ export function sanitizeHistory(history) {
 }
 
 /** Lógica de /api/chat separada de HTTP para poder probarla. */
-export async function handleChat(body, { provider = callModel } = {}) {
+// Registra por qué falló el modelo (código HTTP o tipo de error), nunca el contenido del chat.
+async function callModelLogged(req) {
+  try { return await callModel(req); } catch (err) { console.error(`modelo: ${err?.name === "TimeoutError" ? "tiempo agotado" : err?.message}`); throw err; }
+}
+
+export async function handleChat(body, { provider = callModelLogged } = {}) {
   const parsed = parseChatBody(body);
   if (!parsed || parsed.text.length > LIMITS.maxInputChars) return { status: 400, json: { error: "petición inválida" } };
   // El cliente puede pedir modo cuidado (solo suma protección); el servidor también lo detecta solo.
