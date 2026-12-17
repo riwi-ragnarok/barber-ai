@@ -98,7 +98,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .humano p { margin-top: var(--s-2); color: var(--ink-2); font-size: 0.9375rem; }
 
 /* ---------- Conversación ---------- */
-.chat { display: grid; grid-template-rows: 1fr auto; min-width: 0; }
+.chat { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; min-width: 0; }
 .hilo {
   display: flex; flex-direction: column; gap: var(--s-5);
   width: 100%; max-width: 800px; margin: 0 auto;
