@@ -3,7 +3,7 @@
 
 import { CONFIG } from "./config.js";
 import { RULES, LIMITS } from "./policy.js";
-import { byId } from "./catalog.js";
+import { byId, CATALOG_SOURCE } from "./catalog.js";
 import { runGuard, MINOR_NOTICE } from "./safety/guard.js";
 import { describeFindings } from "./safety/pii.js";
 import { readTerms, revokeTerms } from "./consent.js";
@@ -140,6 +140,7 @@ function renderAnswer(res, findings) {
         h("div", { class: "rec__info" }, h("p", { class: "rec__name", text: c.name }), h("p", { class: "rec__desc", text: c.desc }), h("p", { class: "rec__level", text: `Mantenimiento ${c.maintenance}` })),
       );
     })));
+    bubble.append(h("p", { class: "recs__src" }, icon("i-scissors"), `Fuente: ${CATALOG_SOURCE}`));
   }
   // Si el modelo repitió la pregunta dentro del texto, no se muestra dos veces.
   if (res.followUp && !res.text.includes(res.followUp.trim())) bubble.append(h("p", { class: "msg__follow", text: res.followUp }));

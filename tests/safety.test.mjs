@@ -242,3 +242,20 @@ test("modo local: pregunta de barba muestra solo barba", async () => {
   const r = await localProvider({ messages: [{ role: "user", content: "Lo tengo ondulado, corto y práctico" }, { role: "assistant", content: "..." }, { role: "user", content: "y para la barba qué me recomiendas" }] });
   assert.deepEqual(r.recommendations.map((x) => x.id), ["beard-design"]);
 });
+
+// ---------- Modo local: la pregunta y los botones van juntos ----------
+test("los botones responden la pregunta que acompaña a los cortes", async () => {
+  const ask = (content) => localProvider({ messages: [{ role: "user", content }] });
+  const cases = [
+    ["quiero un corte de cabello corto con un degradado", /cómo es tu cabello/, ["Liso", "Ondulado", "Rizado"]],
+    ["tengo el cabello rizado y quiero un degradado", /corto y práctico o con algo de largo/, ["Corto y práctico", "Con algo de largo"]],
+    ["cabello rizado, degradado y fácil de mantener", /más atrevido/, ["Un cambio total"]],
+    ["quiero arreglar mi barba", /mirar también un corte/, ["Un corte nuevo", "Cambio de look"]],
+  ];
+  for (const [text, question, labels] of cases) {
+    const r = await ask(text);
+    assert.ok(r.recommendations.length, text);
+    assert.match(r.followUp, question, text);
+    assert.deepEqual(r.chips.map((c) => c.label), labels, text);
+  }
+});

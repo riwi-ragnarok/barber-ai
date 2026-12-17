@@ -2669,6 +2669,10 @@ button.chip:focus-visible,
 .redacted__label { margin-top: var(--s-2); color: var(--metal); }
 .redacted__text { padding: 6px 8px; border-radius: 8px; background: rgba(7, 7, 7, 0.45); font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.75rem; }
 
+/* Fuente de los cortes, siempre a la vista */
+.recs__src { display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--ink-2); }
+.recs__src svg { flex: none; width: 14px; height: 14px; color: var(--accent); }
+
 /* ¿Por qué esta respuesta? */
 .why { border-top: 1px solid var(--border); padding-top: var(--s-2); font-size: 0.8125rem; color: var(--ink-2); }
 .why summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; color: var(--chrome); list-style: none; }

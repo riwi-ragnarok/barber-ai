@@ -73,6 +73,16 @@ const START_CHIPS = [
   { label: "Arreglar la barba", prompt: "Quiero arreglar mi barba." },
 ];
 
+const LENGTH_TAGS = ["corto", "largo", "bajo"];
+
+// La pregunta y los botones salen juntos: cada botón responde lo que se pregunta.
+function nextQuestion({ beard, knowsHair, knowsLength }) {
+  if (beard) return { followUp: "¿Quieres mirar también un corte?", chips: START_CHIPS.slice(0, 2) };
+  if (!knowsHair) return { followUp: "Para afinar, ¿cómo es tu cabello?", chips: HAIR_CHIPS };
+  if (!knowsLength) return { followUp: "¿Lo quieres corto y práctico o con algo de largo?", chips: LENGTH_CHIPS.slice(0, 2) };
+  return { followUp: "¿Te animas a algo más atrevido?", chips: LENGTH_CHIPS.slice(2) };
+}
+
 // Reconoce lo que pidió antes de preguntar, para no sonar a formulario.
 function opener(t) {
   if (/\b(barba|bigote|candado)\b/.test(t)) return "¡De una, hablemos de tu barba!";
@@ -132,13 +142,14 @@ export async function localProvider(req) {
 
   const used = [...new Set(picks.flatMap((p) => p.matched))];
   const beard = tags.has("barba");
+  const next = nextQuestion({ beard, knowsHair, knowsLength: LENGTH_TAGS.some((l) => tags.has(l)) });
   return {
     text: beard
       ? `Para tu barba (${used.join(", ")}), esta es la opción que mejor encaja. Tu barbero define el contorno en persona.`
       : `Con lo que me cuentas (${used.join(", ")}), te pueden quedar muy bien estos. Tu barbero los ajusta en persona.`,
     recommendations: picks.map((p) => ({ id: p.c.id, reason: `Coincide con: ${p.matched.join(", ")}.` })),
-    followUp: "¿Cuál te llama más?",
-    chips: knowsHair ? LENGTH_CHIPS.slice(0, 2) : HAIR_CHIPS,
+    followUp: next.followUp,
+    chips: next.chips,
     rulesApplied: ["R-SESGO-01", "R-EXPL-01"],
     meta,
   };
