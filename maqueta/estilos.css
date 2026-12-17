@@ -71,7 +71,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .recorrido a[aria-current] { background: var(--bg); color: var(--ink); }
 
 /* ---------- Pantalla ---------- */
-.app { display: grid; grid-template-rows: auto 1fr; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
 
 .ficha { display: grid; gap: var(--s-4); align-content: start; padding: var(--s-4) var(--gutter); background: var(--surface); }
 .marca { display: flex; align-items: center; gap: var(--s-3); }
