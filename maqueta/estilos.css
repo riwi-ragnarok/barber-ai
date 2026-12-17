@@ -137,7 +137,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .barra:nth-of-type(3) { width: 56%; animation-delay: 300ms; }
 @keyframes pulso { from { opacity: 0.45; } to { opacity: 1; } }
 
-.falla { padding: var(--s-5); border-radius: var(--r); background: var(--error-bg); }
+.falla { scroll-margin-top: 112px; padding: var(--s-5); border-radius: var(--r); background: var(--error-bg); }
 .falla h2 { font-size: 1.5rem; }
 .falla p { margin-top: var(--s-2); }
 .acciones { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
